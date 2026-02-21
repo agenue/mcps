@@ -1,0 +1,84 @@
+{
+  "name": "mcps",
+  "version": "1.0.0",
+  "description": "The open MCP server ecosystem",
+  "type": "module",
+  "bin": {
+    "mcps": "./bin/cli.mjs"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsx src/cli.ts",
+    "test": "tsx scripts/tests.ts",
+    "prepublishOnly": "pnpm build"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/agenue/mcps.git"
+  },
+  "keywords": [
+    "MCP",
+    "cli",
+    "ai-agents",
+    "amp",
+    "antigravity",
+    "augment",
+    "claude-code",
+    "openclaw",
+    "cline",
+    "codebuddy",
+    "codex",
+    "command-code",
+    "continue",
+    "cortex",
+    "crush",
+    "cursor",
+    "droid",
+    "gemini-cli",
+    "github-copilot",
+    "goose",
+    "junie",
+    "iflow-cli",
+    "kilo",
+    "kimi-cli",
+    "kiro-cli",
+    "kode",
+    "mcpjam",
+    "mistral-vibe",
+    "mux",
+    "opencode",
+    "openhands",
+    "pi",
+    "qoder",
+    "qwen-code",
+    "replit",
+    "roo",
+    "trae",
+    "trae-cn",
+    "windsurf",
+    "zencoder",
+    "neovate",
+    "pochi",
+    "adal"
+  ],
+  "author": "Agenue",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/agenue/mcps/issues"
+  },
+  "homepage": "https://github.com/agenue/mcps#readme",
+  "engines": {
+    "node": ">=18"
+  },
+  "packageManager": "pnpm@10.17.1",
+  "dependencies": {
+    "@clack/prompts": "^0.9.0",
+    "chalk": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsup": "^8.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.0.0"
+  }
+}
