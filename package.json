@@ -1,6 +1,6 @@
 {
   "name": "mcps",
-  "version": "1.0.0",
+  "version": "1.0.3",
   "description": "The open MCP server ecosystem",
   "type": "module",
   "bin": {

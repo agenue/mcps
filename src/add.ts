@@ -10,31 +10,12 @@ import {
   text,
 } from '@clack/prompts';
 import chalk from 'chalk';
+import { ADDITIONAL_CLIENTS, UNIVERSAL_CLIENTS } from './clients.js';
+import { cancelSymbol, searchMultiselect } from './prompts/search-multiselect.js';
 
 // ─── Mock data (replace with real implementation) ────────────────────────────
 
 const MOCK_MCP_SERVERS = ['test-mcp', 'test-mcp-tools', 'test-mcp-resources'];
-
-/** Clients always included, shown as a fixed header in the selector */
-const UNIVERSAL_CLIENTS = [
-  { value: 'claude-code', label: 'Claude Code', hint: '.claude/mcps' },
-  { value: 'cursor', label: 'Cursor', hint: '.cursor/mcps' },
-  { value: 'windsurf', label: 'Windsurf', hint: '.windsurf/mcps' },
-  { value: 'codex', label: 'Codex', hint: '.codex/mcps' },
-  { value: 'copilot', label: 'GitHub Copilot', hint: '.copilot/mcps' },
-];
-
-/** Additional optional clients the user can search & pick */
-const ADDITIONAL_CLIENTS = [
-  { value: 'amp', label: 'Amp', hint: '.amp/mcps' },
-  { value: 'augment', label: 'Augment', hint: '.augment/mcps' },
-  { value: 'cline', label: 'Cline', hint: '.cline/mcps' },
-  { value: 'continue', label: 'Continue', hint: '.continue/mcps' },
-  { value: 'goose', label: 'Goose', hint: '.goose/mcps' },
-  { value: 'opencode', label: 'OpenCode', hint: 'mcps' },
-  { value: 'roo', label: 'Roo', hint: '.roo/mcps' },
-  { value: 'zencoder', label: 'Zencoder', hint: '.zencoder/mcps' },
-];
 
 /** Shown after install as "you might also want these" */
 const MOCK_RECOMMENDATIONS = [
@@ -142,27 +123,25 @@ export async function runAdd(args: string[]): Promise<void> {
     log.info(`Mode: ${chalk.hex('#a78bfa')('pure')}  (standalone server, no wrapper)`);
   }
 
-  // ── 5. Pick target clients ────────────────────────────────────────────────
+  // ── 5. Pick target clients (search-multiselect) ───────────────────────────
   const totalClients = UNIVERSAL_CLIENTS.length + ADDITIONAL_CLIENTS.length;
   log.step(`${totalClients} clients detected`);
 
-  const allClientOptions = [
-    ...UNIVERSAL_CLIENTS.map(c => ({ ...c, hint: `universal · ${c.hint}` })),
-    ...ADDITIONAL_CLIENTS,
-  ];
-
-  const selectedClients = await multiselect({
+  const clientResult = await searchMultiselect({
     message: 'Which clients do you want to install to?',
-    options: allClientOptions,
-    // Pre-select universal clients
-    initialValues: UNIVERSAL_CLIENTS.map(c => c.value),
+    items: ADDITIONAL_CLIENTS,
+    lockedSection: {
+      title: 'Universal',
+      items: UNIVERSAL_CLIENTS,
+    },
   });
-  if (isCancel(selectedClients)) {
+
+  if (clientResult === cancelSymbol) {
     cancel('Cancelled');
     process.exit(0);
   }
 
-  const clientList = selectedClients as string[];
+  const clientList = clientResult as string[];
 
   // ── 6. Confirm ────────────────────────────────────────────────────────────
   const ok = await confirm({

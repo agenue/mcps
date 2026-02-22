@@ -24,12 +24,12 @@ const LOGO_LINES = [
 
 // Purple → indigo gradient, one shade per line
 const GRADIENT = [
-  '#c4b5fd',
-  '#a78bfa',
-  '#8b5cf6',
-  '#7c3aed',
-  '#6d28d9',
-  '#5b21b6',
+  '#c1eadd',
+  '#96dbc6',
+  '#80d3bb',
+  '#67ccb0',
+  '#49c4a6',
+  '#1bbc9b',
 ];
 
 function showLogo(): void {

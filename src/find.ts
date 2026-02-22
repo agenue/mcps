@@ -1,5 +1,7 @@
-import { cancel, intro, isCancel, log, outro, select, spinner, text } from '@clack/prompts';
+import { cancel, confirm, intro, isCancel, log, outro, select, spinner, text } from '@clack/prompts';
 import chalk from 'chalk';
+import { ADDITIONAL_CLIENTS, UNIVERSAL_CLIENTS } from './clients.js';
+import { cancelSymbol, searchMultiselect } from './prompts/search-multiselect.js';
 
 // ─── Mock data (replace with real API call) ───────────────────────────────────
 
@@ -95,11 +97,40 @@ export async function runFind(args: string[]): Promise<void> {
   const chosen = action as string;
   log.step(`Selected: ${chalk.hex('#a78bfa')(chosen)}`);
 
-  // Hand off to the add flow
-  // TODO: call runAdd([resolvedSourceUrl]) once registry lookup is implemented
-  log.info(
-    `Run ${chalk.hex('#a78bfa')(`npx mcps add`)} ${chalk.dim(`<source>`)} to install ${chalk.hex('#a78bfa')(chosen)}.`,
-  );
+  // ── 4. Pick target clients (search-multiselect) ───────────────────────────
+  const totalClients = UNIVERSAL_CLIENTS.length + ADDITIONAL_CLIENTS.length;
+  log.step(`${totalClients} clients detected`);
+
+  const clientResult = await searchMultiselect({
+    message: 'Which clients do you want to install to?',
+    items: ADDITIONAL_CLIENTS,
+    lockedSection: {
+      title: 'Universal',
+      items: UNIVERSAL_CLIENTS,
+    },
+  });
+
+  if (clientResult === cancelSymbol) {
+    cancel('Cancelled');
+    process.exit(0);
+  }
+
+  const clientList = clientResult as string[];
+
+  // ── 5. Confirm ────────────────────────────────────────────────────────────
+  const ok = await confirm({
+    message: `Install ${chalk.hex('#a78bfa')(chosen)} to ${chalk.bold(String(clientList.length))} client${clientList.length !== 1 ? 's' : ''}?`,
+  });
+  if (isCancel(ok) || !ok) {
+    cancel('Cancelled');
+    process.exit(0);
+  }
+
+  // ── 6. Install ────────────────────────────────────────────────────────────
+  const installSpinner = spinner();
+  installSpinner.start('Installing');
+  await sleep(700); // TODO: real install logic
+  installSpinner.stop(`Installed ${chalk.hex('#a78bfa')(chosen)}`);
 
   outro(chalk.green('Done'));
 }
